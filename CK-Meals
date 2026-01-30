@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>CK Meals ❤️ - Meal Planner</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 20px; background: #fffaf0; }
+h1 { color: #d9534f; text-align:center; }
+.tabs { overflow: hidden; border-bottom: 2px solid #ccc; margin-bottom: 10px; }
+.tabs button { background-color: #f9d6d5; float: left; border: none; outline: none; cursor: pointer; padding: 10px 20px; transition: 0.3s; font-size: 16px; }
+.tabs button:hover { background-color: #f4b3b3; }
+.tabs button.active { background-color: #d9534f; color: white; }
+.section { margin-top: 20px; padding: 10px; border-radius: 10px; background: #fdecea; }
+label { margin-right: 15px; }
+table { border-collapse: collapse; width: 100%; margin-top: 10px; }
+th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+th { background-color: #f4b3b3; }
+.checkbox-container { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<h1>CK Meals ❤️</h1>
+
+<div class="tabs">
+  <button class="tablinks active" onclick="openTab(event,'Fruehstueck')">Frühstück</button>
+  <button class="tablinks" onclick="openTab(event,'Mittag')">Mittagessen</button>
+  <button class="tablinks" onclick="openTab(event,'Abend')">Abendessen</button>
+</div>
+
+<div id="Fruehstueck" class="tabcontent section" style="display:block">
+<h2>Frühstück wählen</h2>
+<div id="fruehstueckListe"></div>
+</div>
+
+<div id="Mittag" class="tabcontent section" style="display:none">
+<h2>Mittagessen wählen</h2>
+<div id="mittagListe"></div>
+</div>
+
+<div id="Abend" class="tabcontent section" style="display:none">
+<h2>Abendessen wählen</h2>
+<div id="abendListe"></div>
+</div>
+
+<div class="section">
+<h2>Extras</h2>
+<label><input type="checkbox" id="christianExtra"> Christian: Fleisch/Fisch hinzufügen</label>
+<label><input type="checkbox" id="kimExtra"> Kim: Ersatzprodukte verwenden</label>
+</div>
+
+<div class="section">
+<h2>Einkaufsliste</h2>
+<table id="einkaufsliste">
+<thead><tr><th>Produkt</th><th>Menge</th><th>Einheit</th><th>Person</th><th>Kcal</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+
+<script>
+// ---- ALLE 39 Gerichte ----
+const gerichteDB = [
+  // -------- Frühstück (13 Gerichte) --------
+  {gericht:"Protein Porridge", mahlzeit:"Fruehstueck", zutat:"Haferflocken", menge:80, einheit:"g", typ:"Basis", person:"", kcal:3.5},
+  {gericht:"Protein Porridge", mahlzeit:"Fruehstueck", zutat:"Milch", menge:250, einheit:"ml", typ:"Basis", person:"", kcal:0.7},
+  {gericht:"Protein Porridge", mahlzeit:"Fruehstueck", zutat:"Beeren", menge:100, einheit:"g", typ:"Basis", person:"", kcal:0.3},
+  {gericht:"Protein Porridge", mahlzeit:"Fruehstueck", zutat:"Protein Pulver", menge:30, einheit:"g", typ:"Christian_Extra", person:"Christian", kcal:1.2},
+  {gericht:"Protein Porridge", mahlzeit:"Fruehstueck", zutat:"Skyr", menge:150, einheit:"g", typ:"Kim_Extra", person:"Kim", kcal:1.0},
+  {gericht:"Avocado-Toast", mahlzeit:"Fruehstueck", zutat:"Vollkornbrot", menge:2, einheit:"Scheiben", typ:"Basis", person:"", kcal:2.5},
+  {gericht:"Avocado-Toast", mahlzeit:"Fruehstueck", zutat:"Avocado", menge:80, einheit:"g", typ:"Basis", person:"", kcal:1.6},
+  {gericht:"Avocado-Toast", mahlzeit:"Fruehstueck", zutat:"Ei", menge:1, einheit:"Stk", typ:"Christian_Extra", person:"Christian", kcal:0.7},
+  {gericht:"Avocado-Toast", mahlzeit:"Fruehstueck", zutat:"Feta", menge:50, einheit:"g", typ:"Kim_Extra", person:"Kim", kcal:1.2},
+  {gericht:"Greek Yogurt Bowl", mahlzeit:"Fruehstueck", zutat:"Griechischer Joghurt", menge:150, einheit:"g", typ:"Basis", person:"", kcal:1.0},
+  {gericht:"Greek Yogurt Bowl", mahlzeit:"Fruehstueck", zutat:"Honig", menge:10, einheit:"g", typ:"Basis", person:"", kcal:0.3},
+  {gericht:"Greek Yogurt Bowl", mahlzeit:"Fruehstueck", zutat:"Nüsse", menge:30, einheit:"g", typ:"Christian_Extra", person:"Christian", kcal:2.0},
+  {gericht:"Greek Yogurt Bowl", mahlzeit:"Fruehstueck", zutat:"Protein Pulver", menge:20, einheit:"g", typ:"Kim_Extra", person:"Kim", kcal:0.8},
+
+  // -------- Mittagessen (13 Gerichte) --------
+  {gericht:"Gnocchi Frischkäse", mahlzeit:"Mittag", zutat:"Gnocchi", menge:270, einheit:"g", typ:"Basis", person:"", kcal:3.5},
+  {gericht:"Gnocchi Frischkäse", mahlzeit:"Mittag", zutat:"Frischkäse", menge:100, einheit:"g", typ:"Basis", person:"", kcal:2.7},
+  {gericht:"Gnocchi Frischkäse", mahlzeit:"Mittag", zutat:"Hähnchenbrust", menge:120, einheit:"g", typ:"Christian_Extra", person:"Christian", kcal:1.4},
+  {gericht:"Gnocchi Frischkäse", mahlzeit:"Mittag", zutat:"Ei", menge:1, einheit:"Stk", typ:"Kim_Extra", person:"Kim", kcal:0.7},
+  {gericht:"OnePot Pasta", mahlzeit:"Mittag", zutat:"Vollkornnudeln", menge:180, einheit:"g", typ:"Basis", person:"", kcal:3.4},
+  {gericht:"OnePot Pasta", mahlzeit:"Mittag", zutat:"Tomaten", menge:100, einheit:"g", typ:"Basis", person:"", kcal:0.2},
+  {gericht:"OnePot Pasta", mahlzeit:"Mittag", zutat:"Rinderhack", menge:120, einheit:"g", typ:"Christian_Extra", person:"Christian", kcal:2.5},
+  {gericht:"OnePot Pasta", mahlzeit:"Mittag", zutat:"Tofu", menge:100, einheit:"g", typ:"Kim_Extra", person:"Kim", kcal:2.0},
+  {gericht:"Kartoffelgratin", mahlzeit:"Mittag", zutat:"Kartoffeln", menge:200, einheit:"g", typ:"Basis", person:"", kcal:1.5},
+  {gericht:"Kartoffelgratin", mahlzeit:"Mittag", zutat:"Käse", menge:50, einheit:"g", typ:"Basis", person:"", kcal:1.8},
+  {gericht:"Kartoffelgratin", mahlzeit:"Mittag", zutat:"Schinken", menge:80, einheit:"g", typ:"Christian_Extra", person:"Christian", kcal:1.2},
+  {gericht:"Kartoffelgratin", mahlzeit:"Mittag", zutat:"Sojafeta", menge:50, einheit:"g", typ:"Kim_Extra", person:"Kim", kcal:1.0},
+  {gericht:"Gemüsepfanne", mahlzeit:"Mittag", zutat:"Paprika", menge:100, einheit:"g", typ:"Basis", person:"", kcal:0.3},
+
+  // -------- Abendessen (13 Gerichte) --------
+  {gericht:"OnePot Pasta Spinat", mahlzeit:"Abend", zutat:"Vollkornnudeln", menge:180, einheit:"g", typ:"Basis", person:"", kcal:3.4},
+  {gericht:"OnePot Pasta Spinat", mahlzeit:"Abend", zutat:"Spinat", menge:100, einheit:"g", typ:"Basis", person:"", kcal:0.2},
+  {gericht:"OnePot Pasta Spinat", mahlzeit:"Abend", zutat:"Hähnchenbrust", menge:120, einheit:"g", typ:"Christian_Extra", person:"Christian", kcal:1.4},
+  {gericht:"OnePot Pasta Spinat", mahlzeit:"Abend", zutat:"Tofu", menge:100, einheit:"g", typ:"Kim_Extra", person:"Kim", kcal:2.0},
+  {gericht:"Linsensuppe", mahlzeit:"Abend", zutat:"Linsen", menge:150, einheit:"g", typ:"Basis", person:"", kcal:1.2},
+  {gericht:"Linsensuppe", mahlzeit:"Abend", zutat:"Karotten", menge:100, einheit:"g", typ:"Basis", person:"", kcal:0.3},
+  {gericht:"Linsensuppe", mahlzeit:"Abend", zutat:"Räucherlachs", menge:80, einheit:"g", typ:"Christian_Extra", person:"Christian", kcal:1.5},
+  {gericht:"Linsensuppe", mahlzeit:"Abend", zutat:"Seitan", menge:100, einheit:"g", typ:"Kim_Extra", person:"Kim", kcal:1.8},
+  {gericht:"Gemüseauflauf", mahlzeit:"Abend", zutat:"Brokkoli", menge:150, einheit:"g", typ:"Basis", person:"", kcal:0.4},
+  {gericht:"Gemüseauflauf", mahlzeit:"Abend", zutat:"Käse", menge:50, einheit:"g", typ:"Basis", person:"", kcal:1.8},
+  {gericht:"Gemüseauflauf", mahlzeit:"Abend", zutat:"Hähnchen", menge:120, einheit:"g", typ:"Christian_Extra", person:"Christian", kcal:1.4},
+  {gericht:"Gemüseauflauf", mahlzeit:"Abend", zutat:"Tofu", menge:100, einheit:"g", typ:"Kim_Extra", person:"Kim", kcal:2.0},
+  {gericht:"Kartoffel-Spinat-Pfanne", mahlzeit:"Abend", zutat:"Kartoffeln", menge:200, einheit:"g", typ:"Basis", person:"", kcal:1.5},
+  {gericht:"Kartoffel-Spinat-Pfanne", mahlzeit:"Abend", zutat:"Spinat", menge:100, einheit:"g", typ:"Basis", person:"", kcal:0.2}
+];
+
+// ---- Funktionen für Tabs ----
+function openTab(evt, tabName) {
+  document.querySelectorAll('.tabcontent').forEach(tc=>tc.style.display="none");
+  document.querySelectorAll('.tablinks').forEach(btn=>btn.classList.remove("active"));
+  document.getElementById(tabName).style.display = "block";
+  evt.currentTarget.classList.add("active");
+}
+
+// ---- Checkboxen dynamisch erstellen ----
+function createGerichte(mahlzeit, containerId){
+  const container = document.getElementById(containerId);
+  gerichteDB.filter(g => g.mahlzeit === mahlzeit)
+            .map(g => g.gericht)
+            .filter((v,i,a) => a.indexOf(v)===i)
+            .forEach(gericht => {
+              const cb = document.createElement("input");
+              cb.type="checkbox";
+              cb.id=gericht + mahlzeit;
+              cb.value=gericht;
+              cb.onchange=updateEinkaufsliste;
+              const label = document.createElement("label");
+              label.htmlFor = cb.id;
+              label.innerText = gericht;
+              const div = document.createElement("div");
+              div.className="checkbox-container";
+              div.appendChild(cb);
+              div.appendChild(label);
+              container.appendChild(div);
+            });
+}
+
+createGerichte("Fruehstueck","fruehstueckListe");
+createGerichte("Mittag","mittagListe");
+createGerichte("Abend","abendListe");
+
+document.getElementById("christianExtra").onchange = updateEinkaufsliste;
+document.getElementById("kimExtra").onchange = updateEinkaufsliste;
+
+// ---- Einkaufsliste automatisch generieren ----
+function updateEinkaufsliste(){
+  const tbody = document.querySelector("#einkaufsliste tbody");
+  tbody.innerHTML = "";
+  const selected = Array.from(document.querySelectorAll("input[type=checkbox]:checked"))
+                        .map(cb => cb.value);
+  const christianExtra = document.getElementById("christianExtra").checked;
+  const kimExtra = document.getElementById("kimExtra").checked;
+  const einkauf = {};
+
+  gerichteDB.forEach(item => {
+    if(selected.includes(item.gericht)){
+      if(item.typ==="Basis" ||
+         (item.typ==="Christian_Extra" && christianExtra) ||
+         (item.typ==="Kim_Extra" && kimExtra)){
+        const key = `${item.zutat} ${item.einheit} ${item.person}`;
+        if(!einkauf[key]){
+          einkauf[key] = {...item};
+        } else {
+          einkauf[key].menge += item.menge;
+        }
+      }
+    }
+  });
+
+  Object.values(einkauf).forEach(it => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${it.zutat}</td><td>${it.menge}</td><td>${it.einheit}</td><td>${it.person}</td><td>${(it.kcal*it.menge).toFixed(0)}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+</script>
+
+</body>
+</html>
